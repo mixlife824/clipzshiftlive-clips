@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My 2027 planner</title>
-<meta name="claude:search" content="A personal planner and life dashboard in graphite black with fine lava-orange accents. Track water, sleep, movement, habits, streaks, reading and mood, plan the day, drag events around a weekly calendar, and score eight life areas on a draggable wheel with goals for the year. Also: habit tracker, daily journal, bento dashboard, life wheel.">
+<meta name="claude:search" content="A personal planner and life dashboard in graphite black with fine lava-orange accents. Track water, sleep, movement, Apple Watch sleep and walking imports, habits, streaks, reading and mood, plan the day, drag events around a weekly calendar, and score eight life areas on a draggable wheel with goals for the year. Also: habit tracker, daily journal, bento dashboard, life wheel.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@200;300;400;500;600&display=swap">
 <style>
 /* hero photo goes in --hero */
@@ -68,7 +68,8 @@ dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog .w{grid-c
 @media(max-width:1150px){.s2,.s3{grid-column:span 4}.s4,.s5,.s6,.s7{grid-column:span 6}}
 @media(max-width:640px){.g>*{grid-column:span 12}.g>.s2{grid-column:span 6}#name{flex:1}#st{width:100%;margin:0}.hero{padding:18px}nav{width:100%}nav button{flex:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script></head><body>
 <header><input id="name" aria-label="Planner name" maxlength="30">
 <nav aria-label="Views"><button data-v="today">Today</button><button data-v="week">Week</button><button data-v="year" id="yb">2027</button></nav>
 <span id="st" role="status">Loading your planner…</span><button id="inst" class="p" hidden>Install on this Mac</button></header>
@@ -79,6 +80,13 @@ dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog .w{grid-c
 <label>Day<input id="e-d" type="date" required></label><label>Starts<input id="e-s" type="time" required></label>
 <label class="w">Length<select id="e-l"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label>
 <div class="w r"><button type="button" id="e-x">Delete</button><span class="f"></span><button type="button" id="e-c">Cancel</button><button class="p">Save</button></div></form></dialog>
+<dialog id="hd" aria-labelledby="hh"><h2 id="hh">Sleep and walking from your watch</h2>
+<p class="m" style="margin:10px 0">An iPhone Shortcut saves one line a day to iCloud Drive, in Shortcuts/planner-health.txt. It looks like this:</p>
+<pre style="margin:0 0 12px;white-space:pre-wrap;color:#ff9a72;font:14px ui-monospace,monospace">2027-01-01, sleep 7.4, miles 3.2, steps 8123</pre>
+<p id="hs" role="status" style="margin-bottom:12px"></p>
+<button id="hc" class="p" style="width:100%" hidden>Connect the iCloud file</button>
+<label style="display:block;margin:12px 0">Or paste lines here<textarea id="h-t" rows="3"></textarea></label>
+<div class="r"><span class="f"></span><button id="hx">Close</button><button id="hp" class="p">Add pasted lines</button></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),app=$('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -136,12 +144,12 @@ function vToday(){const t=today(),y=day(t),c=S.core,d=new Date(),h=d.getHours(),
 <div class="g">
 <section class="c s4"><h2>Clear your head</h2><textarea id="dump" rows="5" class="f" placeholder="One thought per line. Add a day or time, like “dentist fri 3pm”." aria-label="Clear your head">${esc(c.dump)}</textarea><button class="p" data-a="sort">Sort it into my plan</button></section>
 <section class="c s2"><div class="r sb"><h2>Water</h2><b>${y.w}/8</b></div><div class="glass"><i data-g="height" data-k="w" data-p="${Math.min(100,y.w/8*100)}"></i></div><div class="r b"><button class="f" data-a="n:w:-1" aria-label="Remove a glass">−</button><button class="f p" data-a="n:w:1" aria-label="Add a glass">+</button></div></section>
-<section class="c s2"><h2>Sleep</h2><p class="big">${y.sl||'–'}<small> hours</small></p><p class="m">${sl.length?'7-night average '+(sl.reduce((a,b)=>a+b)/sl.length).toFixed(1)+'h':'Log last night'}</p><div class="r b"><button class="f" data-a="n:sl:-0.5" aria-label="Less sleep">−</button><button class="f p" data-a="n:sl:0.5" aria-label="More sleep">+</button></div></section>
+<section class="c s2"><div class="r sb"><h2>Sleep</h2>${y.hsl!=null&&y.hsl===y.sl?'<span class="m">from watch</span>':''}</div><p class="big">${y.sl||'–'}<small> hours</small></p><p class="m">${sl.length?'7-night average '+(sl.reduce((a,b)=>a+b)/sl.length).toFixed(1)+'h':'Log last night'}</p><div class="r b"><button class="f" data-a="n:sl:-0.5" aria-label="Less sleep">−</button><button class="f p" data-a="n:sl:0.5" aria-label="More sleep">+</button></div></section>
 <section class="c s4"><h2>Top 3</h2><ul>${y.top.map((x,i)=>`<li class="r">${chk('top:'+i,x.d,'Priority '+(i+1)+' done')}<input id="top-${i}" class="plain ${x.d?'dn':''}" value="${esc(x.t)}" placeholder="Priority ${i+1}" aria-label="Priority ${i+1}" maxlength="120"></li>`).join('')}</ul></section>
 <section class="c s4"><h2>Today’s plan</h2>${part('Morning',0,720)+part('Afternoon',720,1020)+part('Evening',1020,1440)||'<p class="m">Nothing planned yet.</p>'}<button class="b" data-a="new:${t}:${Math.min(1410,Math.ceil(nowM()/30)*30)}">Add to today</button></section>
 <section class="c s4"><h2>Habits</h2><ul>${c.habits.map(x=>`<li class="r">${chk('hb:'+x.id,y.hb[x.id],x.t)}<span class="f">${esc(x.t)}<br><span class="m">${streak(x.id)} day streak</span></span><span class="dots" aria-hidden="true">${[6,5,4,3,2,1,0].map(i=>`<i class="${peek(add(t,-i)).hb?.[x.id]?'on':''}"></i>`).join('')}</span><button class="x" data-a="del:habits:${x.id}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join('')||'<li class="m">Add the first habit you want to keep.</li>'}</ul>${addBox('habits','New habit')}</section>
 <section class="c s4"><h2>The list</h2><p class="m">${c.list.filter(x=>!x.d).length} open, no time attached</p><ul>${c.list.map(x=>`<li class="r">${chk('ld:'+x.id,x.d,x.t)}<span class="f ${x.d?'dn':''}">${esc(x.t)}</span><button class="x" data-a="del:list:${x.id}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join('')}</ul>${addBox('list','Add a thing')}</section>
-<section class="c s3"><div class="r sb"><h2>Move</h2><span class="m">goal 30 min</span></div><p class="big">${y.mv}<small> min</small></p><div class="bar"><i data-g="width" data-k="mv" data-p="${Math.min(100,y.mv/30*100)}"></i></div><div class="r b"><button class="f" data-a="n:mv:-5">− 5</button><button class="f p" data-a="n:mv:5">+ 5</button></div></section>
+<section class="c s3"><div class="r sb"><h2>Move</h2><span class="m">goal 30 min</span></div><p class="big">${y.mv}<small> min</small></p><p>${y.st||y.mi?`Walked ${y.mi?(+y.mi).toFixed(1)+' miles':''}${y.mi&&y.st?', ':''}${y.st?(+y.st).toLocaleString()+' steps':''}`:'<span class="m">No walking data yet</span>'}</p><div class="bar"><i data-g="width" data-k="mv" data-p="${Math.min(100,y.mv/30*100)}"></i></div><div class="r b"><button class="f" data-a="n:mv:-5">− 5</button><button class="f p" data-a="n:mv:5">+ 5</button></div><button data-a="watch">Apple Watch sync</button></section>
 <section class="c s3"><h2>Reading</h2><input id="book" class="plain" value="${esc(c.book.t)}" placeholder="What are you reading?" aria-label="Book" maxlength="120"><p class="big">${y.pg}<small> / ${c.book.goal} pages</small></p><div class="r b"><button class="f" data-a="n:pg:-1">− 1</button><button class="f p" data-a="n:pg:5">+ 5</button></div></section>
 <section class="c s3"><h2>Check-in</h2>${Object.entries({Mood:'low to high',Energy:'low to high',Head:'empty to heavy'}).map(([k,v])=>`<label>${k}, ${v}<input type="range" id="ck-${k}" min="0" max="10" value="${y.ck[k]}"></label>`).join('')}</section>
 <section class="c s3"><h2>Streaks</h2><ul>${c.quits.map(x=>`<li class="r"><span class="big" style="font-size:30px;min-width:48px;color:var(--o)">${Math.max(0,Math.round((D(t)-D(x.since))/864e5))}</span><span class="f">${esc(x.t)}</span><button data-a="slip:${x.id}">Reset</button><button class="x" data-a="del:quits:${x.id}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join('')||'<li class="m">Something you’re giving up? Count the days.</li>'}</ul>${addBox('quits','Days without…')}</section>
@@ -152,7 +160,7 @@ const H=52;let lo=6,hi=23,days=[];
 function vWeek(){const t=today(),s=add(t,-D(t).getDay()+wk*7);days=[...Array(7)].map((_,i)=>add(s,i));
   const all=days.flatMap(evs);lo=Math.min(6,...all.map(e=>Math.floor(e.s/60)));hi=Math.min(24,Math.max(22,...all.map(e=>Math.ceil((e.s+e.l)/60))));
   const past=days.filter(d=>d<=t),hb=S.core.habits.length*past.length,hd=past.reduce((n,d)=>n+S.core.habits.filter(h=>peek(d).hb?.[h.id]).length,0);
-  const N=[[hb?Math.round(hd/hb*100)+'%':'–','habits kept'],[all.filter(e=>e.dn).length+'/'+all.length,'events done'],[days.reduce((n,d)=>n+(peek(d).mv||0),0),'minutes moved'],[days.reduce((n,d)=>n+(peek(d).w||0),0),'glasses of water']];
+  const N=[[hb?Math.round(hd/hb*100)+'%':'–','habits kept'],[all.filter(e=>e.dn).length+'/'+all.length,'events done'],days.some(d=>peek(d).mi)?[days.reduce((n,d)=>n+(peek(d).mi||0),0).toFixed(1),'miles walked']:[days.reduce((n,d)=>n+(peek(d).mv||0),0),'minutes moved'],[days.reduce((n,d)=>n+(peek(d).w||0),0),'glasses of water']];
   const cols=days.map(d=>{const E=evs(d);let end=-1,g=[];const put=()=>{const n=Math.max(0,...g.map(x=>x.n))+1;g.forEach(x=>x.of=n);g=[]};const L=[];
     for(const e of E){if(e.s>=end&&g.length)put();const u=new Set(g.filter(x=>x.e.s+x.e.l>e.s).map(x=>x.n));let n=0;while(u.has(n))n++;const x={e,n};g.push(x);L.push(x);end=Math.max(g.length>1?end:0,e.s+e.l)}put();
     return `<div class="col ${d===t?'now':''}" data-d="${d}" style="height:${(hi-lo)*H}px">${L.map(({e,n,of})=>`<button class="e ${e.dn?'d':''}" data-e="${e.id}" data-d="${d}" style="top:${(e.s/60-lo)*H+1}px;height:${Math.max(24,e.l/60*H-2)}px;left:calc(${n/of*100}% + 2px);width:calc(${100/of}% - 4px)" aria-label="${esc(e.t)}, ${tm(e.s)}. Edit"><b>${esc(e.t)}</b>${e.l>=60?`<span>${tm(e.s)}</span>`:''}</button>`).join('')}${d===t&&nowM()/60>=lo&&nowM()/60<hi?`<i class="nl" style="top:${(nowM()/60-lo)*H}px"></i>`:''}</div>`}).join('');
@@ -197,6 +205,20 @@ $('ef').addEventListener('submit',v=>{v.preventDefault();const t=$('e-t').value.
 $('e-c').onclick=()=>$('dlg').close();
 $('e-x').onclick=()=>{const o=edit;$('dlg').close();act(()=>drop(o.d,o.id),[mk(o.d)],'Event deleted')};
 
+// Watch data: one text line per day. Hand-edited sleep is kept until the file's value changes.
+let desk=null,hmsg='Not connected yet.';const HF='~/Library/Mobile Documents/iCloud~is~workflow~my~workflows/Documents/planner-health.txt';
+function hours(v){if(v.includes(':')){const[h,m]=v.split(':').map(Number);return h+m/60}const n=+v;return n>1440?n/3600:n>24?n/60:n}
+function health(txt){const got={},ks=new Set();for(const l of txt.split(/\r?\n/)){const d=l.match(/\b(20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]))\b/)?.[1];if(!d||iso(D(d))!==d)continue;const o=got[d]??={},q=l.replace(/(\d),(?=\d{3}(?!\d))/g,'$1'),f=k=>q.match(new RegExp('\\b'+k+'\\w*\\s*[:=]?\\s*(\\d[\\d.:]*)','i'))?.[1];
+    const a=f('sleep'),b=f('mile'),c=f('step');if(a){const h=Math.round(hours(a)*10)/10;if(h>0&&h<=24)o.sl=h}if(b&&+b<200)o.mi=+(+b).toFixed(2);if(c&&+c<2e5)o.st=Math.round(+c)}
+  for(const[d,o]of Object.entries(got)){if(!Object.keys(o).length){delete got[d];continue}const y=day(d);if(o.sl!=null&&o.sl!==y.hsl){y.sl=y.hsl=o.sl;ks.add(mk(d))}for(const k of['mi','st'])if(o[k]!=null&&o[k]!==y[k]){y[k]=o[k];ks.add(mk(d))}}
+  if(ks.size){touch(...ks);if(typing())late=1;else render()}return Object.keys(got).length}
+async function readWatch(ask){if(!desk||!ready)return;try{if(!ask&&await desk.permissions.state('full-access')!=='granted')return;const n=health(await desk.fs.readFile(HF,'utf8'));hmsg=n?`Connected. ${n} day${n>1?'s':''} read from your watch.`:'Found the file, but no lines I can read yet.'}
+  catch(e){hmsg=/^ENOENT/.test(e.message)?'No planner-health.txt in iCloud Drive yet. Run the Shortcut once, then try again.':/^EPERM/.test(e.message)?'File access is off for this app, so paste the lines instead.':'Could not read the file: '+e.message}
+  $('hs').textContent=hmsg}
+$('hc').onclick=()=>readWatch(true);$('hx').onclick=()=>$('hd').close();
+$('hp').onclick=()=>{const n=ready?health($('h-t').value):0;$('hs').textContent=hmsg=n?`Added ${n} day${n>1?'s':''}.`:'No readable lines. Each needs a date and a sleep, miles or steps number.';if(n)$('h-t').value=''};
+addEventListener('focus',()=>readWatch());setInterval(()=>readWatch(),300000);
+function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#0a0b0c';x.beginPath();x.roundRect(12,12,232,232,52);x.fill();x.lineWidth=12;x.lineCap='round';x.strokeStyle='#33393d';x.beginPath();x.arc(128,128,72,0,7);x.stroke();x.strokeStyle='#ff5a1f';x.beginPath();x.arc(128,128,72,-1.57,2.4);x.stroke();return c.toDataURL('image/png')}
 const A={
   n(k,v){const t=today();act(()=>{const y=day(t),max={w:20,sl:16,mv:600,pg:999}[k];y[k]=Math.max(0,Math.min(max,y[k]+ +v))},[mk(t)])},
   top(i){const t=today();act(()=>{const x=day(t).top[i];x.d=x.d?0:1},[mk(t)])},
@@ -207,7 +229,7 @@ const A={
   del(k,id){act(()=>{S.core[k]=S.core[k].filter(x=>x.id!==id)},['core'],'Removed')},
   slip(id){act(()=>{S.core.quits.find(x=>x.id===id).since=today()},['core'],'Streak reset to today')},
   goal(id,v){act(()=>{const g=S.core.goals.find(g=>g.id===id);g.p=Math.max(0,Math.min(100,g.p+ +v))},['core'])},
-  wk(v){wk=+v?wk+ +v:0;render()},sort:sortDump,
+  watch(){$('hs').textContent=hmsg;$('hc').hidden=!desk;$('hd').showModal()},wk(v){wk=+v?wk+ +v:0;render()},sort:sortDump,
   fresh(){const ks=Object.keys(S.m);act(()=>{const b=blank();b.core.name=S.core.name;for(const k of ks)b.m[k]={at:0,d:{}};S=b;day(today())},['core',...ks.map(k=>'m-'+k)],'Samples cleared')},
   undo(){if(!undoS)return;const now=Object.keys(S.m);S=JSON.parse(undoS);for(const k of now)S.m[k]??={at:0,d:{}};undoS=null;$('toast').hidden=true;touch(...Object.keys(docs()));render()}};
 let dragged=false;
@@ -242,7 +264,7 @@ setInterval(()=>{if(today()!==shown&&!typing())render();else if($('nx'))$('nx').
 
 let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY))}catch{}
 S=cache?.core?cache:sample();route();
-function start(msg){if(ready)return;ready=true;$('st').textContent=msg;render()}
+function start(msg){if(ready)return;ready=true;$('st').textContent=msg;render();readWatch()}
 let late=null;
 function take(sn){ // newest copy of each document wins
   if(sn.metadata?.fromCache&&!ready)return;let ch=false,got=false;const first=!ready;
@@ -254,7 +276,7 @@ function take(sn){ // newest copy of each document wins
 document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!typing()){late=null;render()}},0));
 (async()=>{if(!window.claude?.use)return start('Saved on this device');
   setTimeout(()=>{if(!ready){col=null;start('Offline. Saving on this device')}},10000);
-  window.claude.use('desktop').then(async d=>{const i=d?.install;if(!i||d.fs)return;if(await i.state()==='available'){$('inst').hidden=false;$('inst').onclick=()=>i.request().catch(()=>{})}}).catch(()=>{});
+  window.claude.use('desktop').then(async d=>{const i=d?.install;if(d?.fs){desk=d;d.app.dock.setIcon(icon()).catch(()=>{});readWatch();return}if(!i)return;if(await i.state()==='available'){$('inst').hidden=false;$('inst').onclick=()=>i.request().catch(()=>{})}}).catch(()=>{});
   try{const[db,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=await u?.id();if(!db||!id)return start('Saved on this device');
     if(ready)return;const c=db.collection('data/users/'+id);col=c;c.onSnapshot(sn=>{if(col)take(sn)},()=>{col=null;ready?$('st').textContent='Offline. Saving on this device':start('Offline. Saving on this device')})}
   catch{start('Saved on this device')}})();
