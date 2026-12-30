@@ -67,6 +67,13 @@ dialog{background:var(--c);color:inherit;border:1px solid var(--l);border-radius
 dialog form{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog .w{grid-column:1/-1}label{font-size:14px;color:var(--m)}label input,label select{color:#eef0f1;margin-top:4px}
 @media(max-width:1150px){.s2,.s3{grid-column:span 4}.s4,.s5,.s6,.s7{grid-column:span 6}}
 @media(max-width:640px){.g>*{grid-column:span 12}.g>.s2{grid-column:span 6}#name{flex:1}#st{width:100%;margin:0}.hero{padding:18px}nav{width:100%}nav button{flex:1}}
+/* desk mode: the page is the desktop itself, on an ultrawide screen */
+.desk body{background:linear-gradient(#0a0b0c59,#0a0b0c73 40%,#0a0b0ce0 75%),#0a0b0c var(--bg,none) center 22%/cover fixed;display:flex;flex-direction:column;overflow:hidden}
+.desk header{width:100%;max-width:none;padding:44px 40px 8px}.desk main{flex:1;width:100%;max-width:none;padding:0 40px 40px;overflow:auto;display:flex;flex-direction:column}
+.desk .hero{flex:1;background:none;padding:26px 4px;margin:0;min-height:260px}.desk .hero h1{font-size:170px;text-shadow:0 2px 40px #000a}.desk .hero .t{font-size:24px;text-shadow:0 1px 14px #000}.desk .hero .t b{font-size:36px}
+.desk .g{grid-template-columns:repeat(24,minmax(0,1fr));flex:none}.desk .wn .s3{grid-column:span 6}.desk .all{grid-column:1/-1}
+.desk .c{background:#0e1011b8;border-color:#ffffff1f;backdrop-filter:blur(26px) saturate(1.2);-webkit-backdrop-filter:blur(26px) saturate(1.2);border-radius:16px}
+.desk input:not([type=range]):not(.plain):not(#name),.desk textarea{background:#0006;border-color:#ffffff1f}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script></head><body>
@@ -166,7 +173,7 @@ function vWeek(){const t=today(),s=add(t,-D(t).getDay()+wk*7);days=[...Array(7)]
     return `<div class="col ${d===t?'now':''}" data-d="${d}" style="height:${(hi-lo)*H}px">${L.map(({e,n,of})=>`<button class="e ${e.dn?'d':''}" data-e="${e.id}" data-d="${d}" style="top:${(e.s/60-lo)*H+1}px;height:${Math.max(24,e.l/60*H-2)}px;left:calc(${n/of*100}% + 2px);width:calc(${100/of}% - 4px)" aria-label="${esc(e.t)}, ${tm(e.s)}. Edit"><b>${esc(e.t)}</b>${e.l>=60?`<span>${tm(e.s)}</span>`:''}</button>`).join('')}${d===t&&nowM()/60>=lo&&nowM()/60<hi?`<i class="nl" style="top:${(nowM()/60-lo)*H}px"></i>`:''}</div>`}).join('');
   return `<section class="c"><div class="r" style="flex-wrap:wrap"><h1 style="font-size:36px" class="f">${D(s).toLocaleDateString('en-US',{month:'short',day:'numeric'})} to ${D(days[6]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</h1><button data-a="wk:-1" aria-label="Previous week">←</button><button data-a="wk:0">This week</button><button data-a="wk:1" aria-label="Next week">→</button><button class="p" data-a="new:${wk?s:t}:540">Add event</button></div><p class="m">Drag an event to move it. Click an empty slot to add one, or an event to edit it.</p>
 <div class="wk"><div class="cal"><span></span>${days.map(d=>`<div class="dh ${d===t?'now':''}">${D(d).toLocaleDateString('en-US',{weekday:'short'})}<b>${D(d).getDate()}</b></div>`).join('')}<div style="position:relative">${[...Array(hi-lo)].map((_,i)=>`<span class="hr" style="top:${i*H}px">${tm((lo+i)*60)}</span>`).join('')}</div>${cols}</div></div></section>
-<div class="g" style="margin-top:12px">${N.map(([a,b])=>`<section class="c s3"><p class="big" style="color:var(--o)">${a}</p><p>${b} this week</p></section>`).join('')}</div>`}
+<div class="g wn" style="margin-top:12px">${N.map(([a,b])=>`<section class="c s3"><p class="big" style="color:var(--o)">${a}</p><p>${b} this week</p></section>`).join('')}</div>`}
 
 const pt=(i,v)=>{const a=i/8*Math.PI*2-Math.PI/2;return[200+Math.cos(a)*v*14.5,190+Math.sin(a)*v*14.5]};
 const poly=f=>AREAS.map((a,i)=>pt(i,f(a)).map(n=>n.toFixed(1)).join()).join(' ');
@@ -176,7 +183,7 @@ function vYear(){const Y=yearOf(),w=S.core.wheel,t=today(),n=S.core.habits.lengt
 <section class="c s6"><h2>Life wheel</h2><svg id="rad" viewBox="-30 0 460 380" role="img" aria-label="Life wheel scores">${[2,4,6,8,10].map(v=>`<polygon points="${poly(()=>v)}" fill="none" stroke="#34393c"/>`).join('')}${AREAS.map((a,i)=>{const[x,y]=pt(i,10),[u,v]=pt(i,11.5);return`<line x1="200" y1="190" x2="${x}" y2="${y}" stroke="#34393c"/><text x="${u}" y="${v+5}" fill="#eef0f1" font-size="15" font-weight="600" text-anchor="${Math.abs(u-200)<9?'middle':u<200?'end':'start'}">${a}</text>`}).join('')}<polygon id="shape" points="${poly(a=>w[a])}" fill="#e5383b55" stroke="#e5383b" stroke-width="3"/>${AREAS.map((a,i)=>{const[x,y]=pt(i,w[a]);return`<circle class="h" data-w="${i}" cx="${x}" cy="${y}" r="10"/>`}).join('')}</svg></section>
 <section class="c s6"><h2>Scores</h2><p class="m">Slide a bar or drag the wheel.</p><div>${AREAS.map(a=>`<div class="sl"><label for="w-${a}" style="color:inherit;font-size:16px">${a}</label><input type="range" id="w-${a}" min="0" max="10" value="${w[a]}"><b id="v-${a}">${w[a]}</b></div>`).join('')}</div></section>
 <section class="c s12"><h2>Goals for ${Y}</h2><ul>${S.core.goals.map(g=>`<li class="r" style="flex-wrap:wrap;padding:6px 0"><span class="f" style="flex-basis:200px">${esc(g.t)}</span><span class="bar f" style="flex-basis:120px"><i data-g="width" data-k="g${g.id}" data-p="${g.p}"></i></span><b style="width:52px;text-align:right">${g.p}%</b><button data-a="goal:${g.id}:-10" aria-label="Less progress on ${esc(g.t)}">−</button><button class="p" data-a="goal:${g.id}:10" aria-label="More progress on ${esc(g.t)}">+</button><button class="x" data-a="del:goals:${g.id}" aria-label="Remove ${esc(g.t)}">×</button></li>`).join('')||'<li class="m">Write down one thing you want done by December.</li>'}</ul>${addBox('goals','New goal')}</section>
-<section class="c s12"><h2>Every day of ${Y}</h2><p class="m">Each square fills in as you keep your habits.</p><div class="yr">${[...Array(12)].map((_,m)=>`<div><h3>${new Date(Y,m,1).toLocaleDateString('en-US',{month:'long'})}</h3>${[...Array(new Date(Y,m+1,0).getDate())].map((_,i)=>{const d=Y+'-'+p2(m+1)+'-'+p2(i+1),k=n?S.core.habits.filter(h=>peek(d).hb?.[h.id]).length/n:0;return`<i class="${d===t?'n':''}" ${k?`style="background:rgb(229 56 59/${.25+k*.75})"`:''}></i>`}).join('')}</div>`).join('')}</div></section></div>`}
+<section class="c s12 all"><h2>Every day of ${Y}</h2><p class="m">Each square fills in as you keep your habits.</p><div class="yr">${[...Array(12)].map((_,m)=>`<div><h3>${new Date(Y,m,1).toLocaleDateString('en-US',{month:'long'})}</h3>${[...Array(new Date(Y,m+1,0).getDate())].map((_,i)=>{const d=Y+'-'+p2(m+1)+'-'+p2(i+1),k=n?S.core.habits.filter(h=>peek(d).hb?.[h.id]).length/n:0;return`<i class="${d===t?'n':''}" ${k?`style="background:rgb(229 56 59/${.25+k*.75})"`:''}></i>`}).join('')}</div>`).join('')}</div></section></div>`}
 
 function render(){const a=document.activeElement,f=a&&(a.dataset.a?['[data-a="'+CSS.escape(a.dataset.a)+'"]']:a.id?['#'+a.id,a.selectionStart]:null),sx=document.querySelector('.wk')?.scrollLeft;
   shown=today();$('yb').textContent=yearOf();if(a!==$('name'))$('name').value=S.core.name;
@@ -262,6 +269,7 @@ addEventListener('hashchange',route);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||g;
 setInterval(()=>{if(today()!==shown&&!typing())render();else if($('nx'))$('nx').textContent=nextUp().replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(n))},30000);
 
+if(location.protocol==='desk:'||location.search==='?desk'){document.documentElement.classList.add('desk');document.body.style.setProperty('--bg','url(right-dark.jpg)')}
 let cache=null;try{cache=JSON.parse(localStorage.getItem(KEY))}catch{}
 S=cache?.core?cache:sample();route();
 function start(msg){if(ready)return;ready=true;$('st').textContent=msg;render();readWatch()}

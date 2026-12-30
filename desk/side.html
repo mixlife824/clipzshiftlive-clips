@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Desk side screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@200;300;400&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:#0a0b0c center/cover;color:#eef0f1;font:300 22px/1.4 Saira,system-ui,sans-serif;text-shadow:0 1px 16px #000b}
+#clock{position:absolute;top:80px;right:80px;text-align:right}
+#t{font-size:230px;font-weight:200;line-height:.9;letter-spacing:-.02em}#d{font-size:36px;margin-top:18px}
+#bar{height:3px;background:#ffffff2e;margin-top:26px}#bar i{display:block;height:100%;background:#e5383b}#y{font-size:18px;color:#c3c8cb;margin-top:10px}
+#plan{position:absolute;left:190px;right:70px;bottom:70px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px}
+section{background:#0e1011b8;border:1px solid #ffffff1f;border-radius:16px;padding:22px 26px;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);text-shadow:none}
+h2{font-size:22px;font-weight:400;margin-bottom:8px}p{display:flex;gap:16px;padding:5px 0}p b{font-weight:400;color:#ff7f7b;flex:none;width:92px}.x{color:#9ba1a5;text-decoration:line-through}.m{color:#9ba1a5}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="clock" hidden><div id="t"></div><div id="d"></div><div id="bar"><i></i></div><div id="y"></div></div>
+<div id="plan" hidden><section><h2>Today</h2><div id="ev"></div></section><section><h2>Top 3</h2><div id="top"></div></section><section><h2>Habits</h2><div id="hb"></div></section></div>
+<script>{
+const $=i=>document.getElementById(i),left=location.hash!=='#middle',p2=n=>String(n).padStart(2,'0');
+document.body.style.backgroundImage=`url(${left?'left':'middle'}-dark.jpg)`;$(left?'clock':'plan').hidden=false;
+const tm=m=>{const h=Math.floor(m/60);return(h%12||12)+(m%60?':'+p2(m%60):'')+(h<12?'am':'pm')};
+function rows(id,list,none){$(id).replaceChildren(...(list.length?list:[{t:none,m:1}]).map(x=>{const p=document.createElement('p');if(x.b){const b=document.createElement('b');b.textContent=x.b;p.append(b)}const s=document.createElement('span');s.textContent=x.t;s.className=x.d?'x':x.m?'m':'';p.append(s);return p}))}
+function tick(){const n=new Date(),y=n.getFullYear();
+  if(left){$('t').textContent=(n.getHours()%12||12)+':'+p2(n.getMinutes());$('d').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});const k=Math.floor((n-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))*100);$('bar').firstChild.style.width=k+'%';$('y').textContent=k+'% of '+y;return}
+  let S=null;try{S=JSON.parse(localStorage.getItem('planner-v1'))}catch{}
+  const k=y+'-'+p2(n.getMonth()+1),d=S?.m?.[k]?.d?.[k+'-'+p2(n.getDate())]||{},now=n.getHours()*60+n.getMinutes();
+  const E=(d.ev||[]).slice().sort((a,b)=>a.s-b.s),next=E.filter(e=>e.s+e.l>now);
+  rows('ev',(next.length?next:E).slice(0,4).map(e=>({b:tm(e.s),t:e.t,d:e.dn})),'Nothing planned');
+  rows('top',(d.top||[]).filter(x=>x.t).map(x=>({t:x.t,d:x.d})),'Set them in your planner');
+  rows('hb',(S?.core?.habits||[]).slice(0,4).map(h=>({t:h.t,d:d.hb?.[h.id]})),'Add them in your planner')}
+tick();setInterval(tick,3000)}
+</script></body></html>
