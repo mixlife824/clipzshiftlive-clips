@@ -20,11 +20,11 @@ const tm=m=>{const h=Math.floor(m/60);return(h%12||12)+(m%60?':'+p2(m%60):'')+(h
 function rows(id,list,none){$(id).replaceChildren(...(list.length?list:[{t:none,m:1}]).map(x=>{const p=document.createElement('p');if(x.b){const b=document.createElement('b');b.textContent=x.b;p.append(b)}const s=document.createElement('span');s.textContent=x.t;s.className=x.d?'x':x.m?'m':'';p.append(s);return p}))}
 function tick(){const n=new Date(),y=n.getFullYear();
   if(left){$('t').textContent=(n.getHours()%12||12)+':'+p2(n.getMinutes());$('d').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});const k=Math.floor((n-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))*100);$('bar').firstChild.style.width=k+'%';$('y').textContent=k+'% of '+y;return}
-  let S=null;try{S=JSON.parse(localStorage.getItem('planner-v1'))}catch{}
-  const k=y+'-'+p2(n.getMonth()+1),d=S?.m?.[k]?.d?.[k+'-'+p2(n.getDate())]||{},now=n.getHours()*60+n.getMinutes();
-  const E=(d.ev||[]).slice().sort((a,b)=>a.s-b.s),next=E.filter(e=>e.s+e.l>now);
-  rows('ev',(next.length?next:E).slice(0,4).map(e=>({b:tm(e.s),t:e.t,d:e.dn})),'Nothing planned');
-  rows('top',(d.top||[]).filter(x=>x.t).map(x=>({t:x.t,d:x.d})),'Set them in your planner');
-  rows('hb',(S?.core?.habits||[]).slice(0,4).map(h=>({t:h.t,d:d.hb?.[h.id]})),'Add them in your planner')}
+  // The planner saves a small copy of today for this screen.
+  let T=null;try{T=JSON.parse(localStorage.getItem('desk-today'))}catch{}
+  if(T?.k!==y+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate()))T={ev:[],top:[],hb:T?.hb?.map(h=>({t:h.t}))||[]};
+  const now=n.getHours()*60+n.getMinutes(),next=T.ev.filter(e=>e.s+e.l>now);
+  rows('ev',(next.length?next:T.ev).slice(0,4).map(e=>({b:tm(e.s),t:e.t,d:e.dn})),'Nothing planned');
+  rows('top',T.top,'Nothing set yet');rows('hb',T.hb.slice(0,4),'Add them on the big screen')}
 tick();setInterval(tick,3000)}
 </script></body></html>
