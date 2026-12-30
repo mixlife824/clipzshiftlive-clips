@@ -72,8 +72,8 @@ final class Delegate: NSObject, NSApplicationDelegate {
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     item.button?.image = NSImage(systemSymbolName: "gauge.with.needle", accessibilityDescription: "Desk")
     let menu = NSMenu()
-    menu.addItem(withTitle: "Reload desktop", action: #selector(build), keyEquivalent: "").target = self
-    menu.addItem(withTitle: "Turn off desktop dashboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+    menu.addItem(withTitle: "Reload widgets", action: #selector(build), keyEquivalent: "").target = self
+    menu.addItem(withTitle: "Turn off widgets", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
     item.menu = menu
 
     NotificationCenter.default.addObserver(self, selector: #selector(build),
